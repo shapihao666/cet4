@@ -1,0 +1,288 @@
+/* 全站样式。颜色集中写在这里，想换颜色只改这一处 */
+:root {
+  --bg: #f3f5f4;
+  --panel: #ffffff;
+  --text: #1f2a27;
+  --muted: #5d6b66;
+  --line: #d5ddda;
+  --primary: #17694f;
+  --primary-dark: #10503c;
+  --danger: #b3261e;
+  --star: #e0a100;
+}
+
+* { box-sizing: border-box; }
+
+/* 保证 hidden 属性一定能隐藏元素，不被下面的 display 覆盖 */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  line-height: 1.6;
+  touch-action: manipulation; /* 手机上连续快点按钮时，不会误触发放大 */
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+/* ---------- 首页 ---------- */
+h1 { margin: 0; font-size: 28px; }
+h2 { margin: 0 0 8px; font-size: 17px; }
+
+.stats { margin: 4px 0 20px; color: var(--muted); }
+.stats strong { color: var(--text); }
+
+.panel {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+/* 选项自动排成多列，屏幕窄时变成一列 */
+.option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  column-gap: 12px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px; /* 手机上手指容易点中 */
+  cursor: pointer;
+}
+.option input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.option.disabled { color: var(--muted); cursor: not-allowed; }
+
+.message { margin: 0 0 12px; color: var(--danger); }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:focus-visible, .btn-mark:focus-visible, .option input:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-wide { width: 100%; font-size: 17px; }
+.btn-danger { color: var(--danger); }
+/* 能用鼠标悬停时才变色；手机上点过之后颜色会卡住，所以不用 */
+@media (hover: hover) {
+  .btn:hover { border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-danger:hover { border-color: var(--danger); }
+  .btn-mark:hover { background: var(--bg); }
+}
+
+/* ---------- 卡片页 ---------- */
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.progress { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.card {
+  position: relative; /* 让右上角的 ★ 以卡片为准定位 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 340px;
+  padding: 56px 20px 32px; /* 上面多留一些，长单词不会碰到 ★ */
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+/* 标记按钮：没标记是空心灰色，标记后是实心金色 */
+.btn-mark {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--muted);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+.btn-mark[aria-pressed="true"] { color: var(--star); -webkit-text-stroke-color: var(--star); }
+
+.card-word {
+  max-width: 100%;
+  font-size: clamp(32px, 9vw, 52px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.card-phonetic {
+  margin-top: 8px;
+  color: var(--muted);
+  font-family: "Segoe UI", "Lucida Sans Unicode", Arial, sans-serif;
+  font-size: 19px;
+}
+.card-hint { margin: 32px 0 0; color: var(--muted); }
+
+.senses {
+  width: 100%;
+  max-width: 480px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 19px;
+}
+.senses li {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.sense-pos { flex: 0 0 40px; color: var(--primary); font-weight: 700; }
+
+.card-nav { display: flex; gap: 12px; margin-top: 16px; }
+.card-nav .btn { flex: 1; }
+
+/* ---------- 首页的 List 和背诵模式 ---------- */
+.list-grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
+.list-grid .option { min-height: 56px; }
+.option small { display: block; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.home-links { display: flex; gap: 12px; margin-top: 12px; }
+.home-links .btn { flex: 1; }
+
+/* ---------- 拼写 ---------- */
+#btn-spell { margin-top: 20px; }
+.spell-form { width: 100%; max-width: 480px; margin-top: 20px; }
+.spell-form label { color: var(--muted); }
+.spell-row { display: flex; gap: 8px; margin-top: 6px; }
+.spell-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  font-size: 20px;
+}
+.spell-row input:focus { outline: 3px solid var(--primary); outline-offset: 1px; }
+.spell-result { margin: 16px 0 0; text-align: center; overflow-wrap: anywhere; }
+.spell-result.right { color: var(--primary); font-weight: 700; }
+.spell-result.wrong { color: var(--danger); font-weight: 700; }
+
+/* ---------- 本轮已背完的单词 ---------- */
+#round-done { cursor: default; }
+#round-title { font-size: 26px; }
+.done-panel { margin-top: 16px; }
+.done-panel summary { cursor: pointer; }
+.done-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+
+/* ---------- 标记词列表、错题集 ---------- */
+.word-list { margin: 16px 0 0; padding: 0; list-style: none; }
+.word-item { display: flex; align-items: flex-start; gap: 12px; }
+.item-info { flex: 1; min-width: 0; }
+.item-info strong { margin-right: 12px; font-size: 21px; overflow-wrap: anywhere; }
+.item-count { color: var(--danger); }
+.word-item .senses { margin-top: 8px; font-size: 16px; }
+.word-item .senses li { padding: 6px 0; }
+.word-item .btn { flex: none; }
+
+/* ---------- 标记词测验 ---------- */
+.option .number-input {
+  width: 90px;
+  height: 40px;
+  padding: 4px 10px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+}
+.number-input:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
+.note { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+.quiz-card { justify-content: flex-start; padding-top: 24px; cursor: default; }
+.quiz-tip { margin: 0 0 16px; color: var(--muted); }
+.quiz-card > .senses { margin-top: 0; }
+.quiz-options { display: grid; gap: 10px; width: 100%; max-width: 480px; margin-top: 24px; }
+.quiz-option { min-height: 52px; text-align: left; overflow-wrap: anywhere; }
+/* 答完后按钮不能再点，但文字要保持清楚 */
+.quiz-option:disabled { opacity: 1; cursor: default; border-color: var(--line); }
+.quiz-option.right { border: 2px solid var(--primary); color: var(--primary); font-weight: 700; }
+.quiz-option.wrong { border: 2px solid var(--danger); color: var(--danger); font-weight: 700; }
+.quiz-option.right::after { content: " ✓"; }
+.quiz-option.wrong::after { content: " ✗"; }
+#btn-quiz-next { margin-top: 16px; }
+
+.quiz-answer { width: 100%; max-width: 480px; margin-top: 28px; }
+.quiz-answer strong { margin-right: 12px; font-size: 24px; overflow-wrap: anywhere; }
+.answer-phonetic { color: var(--muted); font-family: "Segoe UI", "Lucida Sans Unicode", Arial, sans-serif; }
+.quiz-answer .senses { margin-top: 12px; }
+
+.quiz-score { text-align: center; }
+.quiz-score p { margin: 4px 0 0; color: var(--muted); }
+#quiz-right-words { margin: 0 0 12px; overflow-wrap: anywhere; }
+
+/* ---------- 例句 ---------- */
+.sense-with-examples { flex-wrap: wrap; }
+.sense-with-examples > span:nth-child(2) { flex: 1; } /* 释义占满这一行剩下的地方 */
+.examples { flex: 0 0 100%; padding-left: 52px; color: var(--muted); font-size: 16px; }
+.example { margin-bottom: 8px; }
+.example p { margin: 0; }
+.example p[lang="en"] { color: var(--text); }
+.example mark { background: #fff0c2; color: inherit; font-weight: 700; }
+.btn-link {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.btn-link:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* ---------- iPhone 和离线 ---------- */
+/* 手机没有空格键，藏起键盘提示 */
+@media (hover: none) {
+  .key-hint { display: none; }
+}
+
+.install-hint { border: 2px solid var(--star); }
+.install-hint p { margin: 0; }
+.install-hint .note { margin-top: 6px; }
+.offline-status { margin-top: 16px; text-align: center; }

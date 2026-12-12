@@ -1,0 +1,193 @@
+// app.js —— 负责首页、页面切换和键盘快捷键，也是整个网页的启动入口
+
+const App = {
+  currentPage: "home",
+
+  // 启动网页
+  init() {
+    this.createListOptions();
+    this.renderHome();
+    Cards.init();
+    Marks.init();
+    Quiz.init();
+    Offline.init();
+
+    // 首页的任何选择变了，都重新显示一次
+    document.getElementById("page-home").addEventListener("input", () => this.renderHome());
+    document.getElementById("btn-start").addEventListener("click", () => this.startStudy());
+    document.getElementById("btn-again").addEventListener("click", () => this.startStudy());
+
+    document.getElementById("btn-marks").addEventListener("click", () => this.showPage("marks"));
+    document.getElementById("btn-mistakes").addEventListener("click", () => this.showPage("mistakes"));
+    for (const id of ["btn-home", "btn-quiz-home", "btn-marks-home", "btn-mistakes-home"]) {
+      document.getElementById(id).addEventListener("click", () => this.showPage("home"));
+    }
+    document.addEventListener("keydown", event => this.handleKey(event));
+  },
+
+  // 切换页面：只显示 id 为 "page-名字" 的那一个，其余的藏起来
+  showPage(name) {
+    if (name === "home") this.renderHome();
+    if (name === "marks") Marks.render();
+    if (name === "mistakes") Mistakes.render();
+
+    for (const page of document.querySelectorAll(".page")) {
+      page.hidden = page.id !== "page-" + name;
+    }
+    this.currentPage = name;
+    window.scrollTo(0, 0);
+  },
+
+  // ---------- 首页 ----------
+
+  // 生成 20 个 List 的选项，默认选第 1 个；没有单词的 List 不能选
+  createListOptions() {
+    const container = document.getElementById("list-options");
+    for (let number = 1; number <= WordBank.LIST_COUNT; number++) {
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "range";
+      radio.value = number;
+      radio.checked = number === 1;
+      radio.disabled = WordBank.getList(number).length === 0;
+      radio.autocomplete = "off";
+
+      const progress = document.createElement("small");
+      progress.id = "range-progress-" + number;
+
+      const text = document.createElement("span");
+      text.append("List " + number, progress);
+
+      const label = document.createElement("label");
+      label.className = radio.disabled ? "option disabled" : "option";
+      label.append(radio, text);
+      container.appendChild(label);
+    }
+  },
+
+  // 更新首页：词数统计、错题数、每个范围的进度，以及哪些选项要显示
+  renderHome() {
+    const markedCount = WordBank.getMarked().length;
+    document.getElementById("total-count").textContent = WordBank.getTotal();
+    document.getElementById("marked-count").textContent = markedCount;
+    document.getElementById("mistake-count").textContent = Mistakes.getAll().length;
+
+    const options = this.getOptions();
+    const isQuiz = options.mode === "quiz";
+    document.getElementById("spelling-option").hidden = options.mode !== "zh-en";
+    document.getElementById("quiz-panel").hidden = !isQuiz;
+    document.getElementById("level-panel").hidden = isQuiz || !options.spelling;
+    document.getElementById("order-panel").hidden = isQuiz; // 测验总是随机出题
+    document.getElementById("marked-label").textContent = isQuiz ? "全部标记词" : "只学标记词";
+    document.getElementById("btn-start").textContent = isQuiz ? "开始测验" : "开始学习";
+
+    for (let number = 1; number <= WordBank.LIST_COUNT; number++) {
+      this.renderProgress(options, String(number));
+    }
+    this.renderProgress(options, "marked");
+    if (markedCount === 0) {
+      document.getElementById("range-progress-marked").textContent = "还没有标记的单词";
+    }
+    this.showMessage("");
+  },
+
+  // 显示一个范围的情况：背单词时是“已背 3 / 15”，测验时是“标记 2 个”
+  renderProgress(options, range) {
+    const text = options.mode === "quiz"
+      ? "标记 " + WordBank.getMarkedIn(range).length + " 个"
+      : "已背 " + Cards.getSavedDone({ ...options, range }).length + " / " + WordBank.getRange(range).length;
+    document.getElementById("range-progress-" + range).textContent = text;
+  },
+
+  // 读取一组单选框当前选中的值，name 是这组单选框的名字
+  getChoice(name) {
+    return document.querySelector('input[name="' + name + '"]:checked').value;
+  },
+
+  // 把首页的所有选择整理成一个对象，各项含义见 cards.js 的 options
+  getOptions() {
+    const mode = this.getChoice("mode");
+    const spelling = mode === "en-zh" || document.getElementById("spelling").checked;
+    return {
+      range: this.getChoice("range"),
+      mode: mode,
+      spelling: spelling,
+      level: spelling ? this.getChoice("level") : "normal", // 不拼写就没有对错，只能是普通模式
+      random: this.getChoice("order") === "random"
+    };
+  },
+
+  // 在首页显示提示文字；传空字符串就是隐藏
+  showMessage(text) {
+    const message = document.getElementById("home-message");
+    message.textContent = text;
+    message.hidden = text === "";
+  },
+
+  // 点“开始学习”或“再背一轮”：按首页的选择进入卡片页或测验页
+  startStudy() {
+    const options = this.getOptions();
+    if (options.mode === "quiz") {
+      this.startQuiz(options.range);
+      return;
+    }
+    if (WordBank.getRange(options.range).length === 0) {
+      this.showPage("home");
+      this.showMessage(options.range === "marked"
+        ? "还没有标记的单词。请先选一个 List 背单词，点卡片右上角的 ★ 标记。"
+        : "词库是空的，请检查 data/words.js 文件。");
+      return;
+    }
+    this.showPage("cards");
+    Cards.start(options);
+  },
+
+  // 检查测验设置，没问题就进入测验页
+  startQuiz(range) {
+    const words = WordBank.getMarkedIn(range);
+    const types = Array.from(document.querySelectorAll('input[name="quiz-type"]:checked'), box => box.value);
+    const count = Number(document.getElementById("quiz-count").value);
+
+    if (WordBank.getMarked().length === 0) {
+      this.showMessage("还没有标记的单词。请先选一种卡片背单词，点卡片右上角的 ★ 标记。");
+    } else if (words.length === 0) {
+      this.showMessage("List " + range + " 里没有标记的单词，请换一个 List，或选“全部标记词”。");
+    } else if (types.length === 0) {
+      this.showMessage("请至少选择一种题型。");
+    } else if (!Number.isInteger(count) || count < 1) {
+      this.showMessage("题数请填 1 或更大的整数。");
+    } else {
+      this.showPage("quiz");
+      Quiz.start(words, types, count);
+    }
+  },
+
+  // ---------- 键盘快捷键 ----------
+
+  // 卡片页：空格或回车 = 下一步，← = 上一张，→ = 下一张，M = 标记
+  // 测验页：答完以后，空格或回车 = 下一题
+  handleKey(event) {
+    if (this.currentPage !== "cards" && this.currentPage !== "quiz") return;
+    // 同时按着 Ctrl / Alt 等键时不处理，以免影响浏览器自己的快捷键
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+    // 正在输入框里打字时，按键留给输入框用
+    if (event.target.closest("input")) return;
+
+    if (event.key === " " || event.key === "Enter") {
+      // 焦点在按钮上时，由按钮自己响应
+      if (event.target.closest("button, summary")) return;
+      event.preventDefault(); // 阻止空格键滚动页面
+      if (event.repeat) return; // 按住不放只算一次
+      if (this.currentPage === "quiz") Quiz.next();
+      else Cards.advance();
+      return;
+    }
+
+    if (this.currentPage !== "cards") return;
+    if (event.key === "ArrowLeft") Cards.prev();
+    else if (event.key === "ArrowRight") Cards.next();
+    else if (event.key.toLowerCase() === "m" && !event.repeat) Cards.toggleMark();
+  }
+};
+
+App.init();

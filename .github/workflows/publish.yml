@@ -1,0 +1,45 @@
+# 自动发布：每次把代码推送到 GitHub 的 main 分支，就自动更新网上的网站
+name: 发布网站
+
+on:
+  push:
+    branches: [main]
+
+# 发布网页需要的权限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只发布一个版本
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # 把 sw.js 的版本号换成这次提交的编号，手机才知道有新版本；没换成功就停止发布
+      - name: 写入版本号
+        run: |
+          sed -i "s/const VERSION = \"dev\"/const VERSION = \"${GITHUB_SHA::12}\"/" sw.js
+          grep "const VERSION = \"${GITHUB_SHA::12}\"" sw.js
+
+      # 只发布网站要用的文件
+      - name: 挑出网站文件
+        run: |
+          mkdir site
+          cp -r index.html sw.js icon.png css js data site/
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5
+        id: deployment

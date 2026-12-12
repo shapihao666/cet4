@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>四级单词卡</title>
+  <!-- iPhone：添加到主屏幕后，像 App 一样全屏打开 -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ========== 首页：选择学习范围 ========== -->
+  <main id="page-home" class="page">
+    <h1>四级单词卡</h1>
+    <p class="stats">
+      词库共 <strong id="total-count">0</strong> 个单词，已标记 <strong id="marked-count">0</strong> 个
+    </p>
+
+    <!-- 只在 iPhone 的 Safari 里显示；从主屏幕打开后就不显示了 -->
+    <section id="install-hint" class="panel install-hint" hidden>
+      <h2>先添加到主屏幕，再开始背</h2>
+      <p>点 Safari 的“共享”，选“添加到主屏幕”，以后都从主屏幕的图标打开。</p>
+      <p class="note">直接在 Safari 里背，超过 7 天没打开，背诵进度可能会被 iPhone 自动清掉。</p>
+    </section>
+
+    <section class="panel">
+      <h2>选择 List</h2>
+      <!-- 20 个 List 由 js/app.js 根据词库自动生成 -->
+      <div id="list-options" class="option-grid list-grid"></div>
+      <label class="option">
+        <input type="radio" name="range" value="marked" autocomplete="off">
+        <span><span id="marked-label">只学标记词</span><small id="range-progress-marked"></small></span>
+      </label>
+    </section>
+
+    <section class="panel">
+      <h2>卡片类型</h2>
+      <div class="option-grid">
+        <label class="option"><input type="radio" name="mode" value="en-zh" checked autocomplete="off"> 英→中卡片</label>
+        <label class="option"><input type="radio" name="mode" value="zh-en" autocomplete="off"> 中→英卡片</label>
+        <label class="option"><input type="radio" name="mode" value="quiz" autocomplete="off"> 标记词测验</label>
+      </div>
+      <!-- 只有选了中→英卡片才显示 -->
+      <label id="spelling-option" class="option" hidden>
+        <input type="checkbox" id="spelling" autocomplete="off">
+        <span>拼写模式<small>看着释义先拼写，再显示答案；不勾选时，看过答案就算背完</small></span>
+      </label>
+    </section>
+
+    <!-- 只有选了标记词测验才显示 -->
+    <section id="quiz-panel" class="panel" hidden>
+      <h2>测验设置</h2>
+      <div class="option-grid">
+        <label class="option"><input type="checkbox" name="quiz-type" value="choose-zh" checked autocomplete="off"> 看英文选中文</label>
+        <label class="option"><input type="checkbox" name="quiz-type" value="choose-en" checked autocomplete="off"> 看中文选英文</label>
+        <label class="option"><input type="checkbox" name="quiz-type" value="spell" checked autocomplete="off"> 看中文拼写英文</label>
+      </div>
+      <label class="option" for="quiz-count">
+        题数 <input type="number" id="quiz-count" class="number-input" value="10" min="1" step="1" autocomplete="off">
+      </label>
+      <p class="note">每个标记词最多考一次；标记词不够时，有几个就考几题。</p>
+    </section>
+
+    <!-- 中→英卡片不拼写时没有对错，这一块会藏起来 -->
+    <section id="level-panel" class="panel">
+      <h2>背诵模式</h2>
+      <label class="option">
+        <input type="radio" name="level" value="normal" checked autocomplete="off">
+        <span>普通模式<small>拼写一遍就算背完，对错都算</small></span>
+      </label>
+      <label class="option">
+        <input type="radio" name="level" value="strict" autocomplete="off">
+        <span>严格模式<small>拼对才算背完，拼错的词会再次出现</small></span>
+      </label>
+    </section>
+
+    <section id="order-panel" class="panel">
+      <h2>顺序</h2>
+      <div class="option-grid">
+        <label class="option"><input type="radio" name="order" value="normal" checked autocomplete="off"> 按顺序</label>
+        <label class="option"><input type="radio" name="order" value="random" autocomplete="off"> 乱序</label>
+      </div>
+    </section>
+
+    <p id="home-message" class="message" role="alert" hidden></p>
+    <button id="btn-start" class="btn btn-primary btn-wide" type="button">开始学习</button>
+    <div class="home-links">
+      <button id="btn-marks" class="btn" type="button">标记词列表</button>
+      <button id="btn-mistakes" class="btn" type="button">错题集（<span id="mistake-count">0</span> 词）</button>
+    </div>
+    <!-- 离线功能的状态，由 js/offline.js 填写 -->
+    <p id="offline-status" class="note offline-status" role="status" hidden></p>
+  </main>
+
+  <!-- ========== 卡片页 ========== -->
+  <main id="page-cards" class="page" hidden>
+    <header class="card-top">
+      <button id="btn-home" class="btn" type="button">返回首页</button>
+      <span id="card-progress" class="progress"></span>
+    </header>
+
+    <article id="card" class="card">
+      <button id="btn-mark" class="btn-mark" type="button" title="标记 / 取消标记（M 键）" aria-label="标记这个单词">★</button>
+      <div id="card-word" class="card-word" lang="en"></div>
+      <div id="card-phonetic" class="card-phonetic"></div>
+      <ul id="card-senses" class="senses" hidden></ul>
+      <p id="card-hint" class="card-hint">点击卡片<span class="key-hint">或按空格</span>，显示<span id="card-hint-target"></span></p>
+
+      <!-- 看完释义后，点这个按钮开始拼写 -->
+      <button id="btn-spell" class="btn btn-primary" type="button" hidden>开始拼写<span class="key-hint">（空格）</span></button>
+
+      <!-- 拼写框：关掉浏览器的自动填写、自动大写和拼写检查，避免泄露答案 -->
+      <form id="spell-form" class="spell-form" hidden>
+        <label for="spell-input">根据释义拼写英文单词</label>
+        <div class="spell-row">
+          <input id="spell-input" type="text" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" writingsuggestions="false">
+          <button class="btn btn-primary" type="submit">确定</button>
+        </div>
+      </form>
+      <p id="spell-result" class="spell-result" role="status"></p>
+    </article>
+
+    <!-- 整个 List 背完一遍后显示 -->
+    <section id="round-done" class="card" hidden>
+      <h2 id="round-title"></h2>
+      <p>进度已清零，下次从头开始新的一轮。</p>
+      <button id="btn-again" class="btn btn-primary" type="button">再背一轮</button>
+    </section>
+
+    <footer id="card-nav" class="card-nav">
+      <button id="btn-prev" class="btn" type="button">← 上一张</button>
+      <button id="btn-next" class="btn btn-primary" type="button">下一张 →</button>
+    </footer>
+
+    <!-- 本轮已经背完的单词 -->
+    <details id="done-panel" class="panel done-panel" open>
+      <summary>本轮已背完 <span id="done-count">0</span> 个单词</summary>
+      <ul id="done-list" class="done-list"></ul>
+    </details>
+  </main>
+
+  <!-- ========== 标记词测验页 ========== -->
+  <main id="page-quiz" class="page" hidden>
+    <header class="card-top">
+      <button id="btn-quiz-home" class="btn" type="button">返回首页</button>
+      <span id="quiz-progress" class="progress"></span>
+    </header>
+
+    <article id="quiz-card" class="card quiz-card">
+      <p id="quiz-tip" class="quiz-tip"></p>
+      <!-- 题目：看英文选中文时显示单词，另外两种题型显示释义 -->
+      <div id="quiz-word" class="card-word" lang="en"></div>
+      <div id="quiz-phonetic" class="card-phonetic"></div>
+      <ul id="quiz-senses" class="senses"></ul>
+
+      <!-- 作答：选择题是 4 个选项，拼写题是输入框 -->
+      <div id="quiz-options" class="quiz-options"></div>
+      <form id="quiz-form" class="spell-form">
+        <label for="quiz-input">根据释义拼写英文单词</label>
+        <div class="spell-row">
+          <input id="quiz-input" type="text" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" writingsuggestions="false">
+          <button class="btn btn-primary" type="submit">确定</button>
+        </div>
+      </form>
+
+      <p id="quiz-result" class="spell-result" role="status"></p>
+      <button id="btn-quiz-next" class="btn btn-primary" type="button"><span id="quiz-next-text"></span><span class="key-hint">（空格）</span></button>
+      <!-- 答完才显示：单词、音标，以及每个义项和它的例句 -->
+      <div id="quiz-answer" class="quiz-answer"></div>
+    </article>
+
+    <!-- 结束页 -->
+    <section id="quiz-end">
+      <div class="panel quiz-score">
+        <h1 id="quiz-rate"></h1>
+        <p id="quiz-summary"></p>
+      </div>
+      <div id="quiz-right" class="panel">
+        <h2>答对的单词</h2>
+        <p id="quiz-right-words" lang="en"></p>
+        <button id="btn-unmark-right" class="btn" type="button"></button>
+      </div>
+      <h2>错题列表</h2>
+      <p id="quiz-no-wrong">没有错题，全部答对！</p>
+      <ul id="quiz-wrong-list" class="word-list"></ul>
+    </section>
+  </main>
+
+  <!-- ========== 标记词列表页 ========== -->
+  <main id="page-marks" class="page" hidden>
+    <header class="card-top">
+      <button id="btn-marks-home" class="btn" type="button">返回首页</button>
+      <button id="btn-clear-marks" class="btn btn-danger" type="button">清空全部标记</button>
+    </header>
+    <h1>标记词列表</h1>
+    <p id="marks-empty" class="stats">还没有标记的单词。背单词时，点卡片右上角的 ★ 就能标记。</p>
+    <ul id="marks-list" class="word-list"></ul>
+  </main>
+
+  <!-- ========== 错题集页 ========== -->
+  <main id="page-mistakes" class="page" hidden>
+    <header class="card-top">
+      <button id="btn-mistakes-home" class="btn" type="button">返回首页</button>
+    </header>
+    <h1>错题集</h1>
+    <p id="mistakes-empty" class="stats">还没有拼错的单词。</p>
+    <ul id="mistakes-list" class="word-list"></ul>
+  </main>
+
+  <!-- 脚本按顺序加载：先数据，再工具，最后是启动整个网页的 app.js -->
+  <script src="data/words.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/words.js"></script>
+  <script src="js/examples.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/mistakes.js"></script>
+  <script src="js/marks.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/offline.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
