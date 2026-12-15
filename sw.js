@@ -31,11 +31,19 @@ async function saveSite() {
   const html = await page.clone().text();
   const matches = html.matchAll(/(?:src|href)="([^"#:]+)"/g);
   const files = Array.from(new Set(Array.from(matches, match => match[1])));
-  const responses = await Promise.all(files.map(download));
 
+  // 有文件没下载成功时，也先把其他的都存完再算失败，这样下次只需要下载剩下的
   const cache = await caches.open(CACHE_NAME);
-  await Promise.all(files.map((file, i) => cache.put(file, responses[i])));
+  const results = await Promise.allSettled(files.map(file => saveFile(cache, file)));
+  const failed = results.find(result => result.status === "rejected");
+  if (failed) throw failed.reason;
   await cache.put("./", page);
+}
+
+// 下载一个文件，马上存好。网络不好、存到一半断了也没关系：下次已经存好的就跳过，接着存剩下的
+async function saveFile(cache, file) {
+  if (await cache.match(file)) return;
+  await cache.put(file, await download(file));
 }
 
 // 下载一个文件。网址后面加上版本号，避免拿到网络中途缓存的旧文件

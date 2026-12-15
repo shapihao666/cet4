@@ -190,6 +190,11 @@ button:focus-visible, summary:focus-visible, .option input:focus-visible,
 .home-top h1 { flex: 1; }
 .stats { margin: 10px 0 18px; color: var(--muted); }
 .stats strong { color: var(--text); }
+
+/* “正在下载单词”的提示：等半秒再出现，平时一下子就能打开时不会闪一下 */
+.loading-note { margin-top: 24px; font-size: 16px; animation: show-late 0.2s 0.5s both; }
+@keyframes show-late { from { opacity: 0; } }
+
 .home-links { display: flex; gap: 10px; margin-top: 4px; }
 .home-links .btn { flex: 1; padding: 8px 4px; }
 

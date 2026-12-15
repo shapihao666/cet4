@@ -10,7 +10,9 @@ const Offline = {
     if (location.protocol !== "https:" || !("serviceWorker" in navigator)) return;
 
     this.showStatus("正在把网站存到这台设备……");
-    navigator.serviceWorker.register("sw.js")
+    // 等网页自己用的文件（包括例句）都下载完，再开始存，免得两边抢网速
+    new Promise(resolve => window.addEventListener("load", resolve))
+      .then(() => navigator.serviceWorker.register("sw.js"))
       .then(registration => this.waitUntilSaved(registration))
       .catch(() => false)
       .then(saved => this.showStatus(saved

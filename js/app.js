@@ -2,12 +2,18 @@
 // 设置页在 settings.js。
 
 const App = {
-  currentPage: "home",
+  currentPage: "loading",
 
   // 启动网页
   init() {
+    // 单词没下载成功时，停在“正在下载”这一页，说明怎么办
+    if (WordBank.getTotal() === 0) {
+      document.getElementById("loading-note").textContent = "单词没有下载成功，请在网络好的时候重新打开。";
+      return;
+    }
+
     this.createListOptions();
-    this.renderHome();
+    this.showPage("home");
     Cards.init();
     Marks.init();
     Quiz.init();
