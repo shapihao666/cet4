@@ -1,4 +1,5 @@
 // app.js —— 负责首页、页面切换和键盘快捷键，也是整个网页的启动入口
+// 设置页在 settings.js。
 
 const App = {
   currentPage: "home",
@@ -10,6 +11,7 @@ const App = {
     Cards.init();
     Marks.init();
     Quiz.init();
+    Settings.init();
     Offline.init();
 
     // 首页的任何选择变了，都重新显示一次
@@ -19,10 +21,17 @@ const App = {
 
     document.getElementById("btn-marks").addEventListener("click", () => this.showPage("marks"));
     document.getElementById("btn-mistakes").addEventListener("click", () => this.showPage("mistakes"));
-    for (const id of ["btn-home", "btn-quiz-home", "btn-marks-home", "btn-mistakes-home"]) {
+    document.getElementById("btn-settings").addEventListener("click", () => this.showPage("settings"));
+    for (const id of ["btn-home", "btn-quiz-home", "btn-marks-home", "btn-mistakes-home", "btn-settings-home"]) {
       document.getElementById(id).addEventListener("click", () => this.showPage("home"));
     }
     document.addEventListener("keydown", event => this.handleKey(event));
+
+    // 点 ★、🔊、“显示翻译”这些小按钮（带 keep-focus）时，不让它们抢走焦点
+    // 这样接着按空格还是操作卡片，拼写到一半也能接着打字
+    document.addEventListener("mousedown", event => {
+      if (event.target.closest(".keep-focus")) event.preventDefault();
+    });
   },
 
   // 切换页面：只显示 id 为 "page-名字" 的那一个，其余的藏起来
@@ -30,6 +39,8 @@ const App = {
     if (name === "home") this.renderHome();
     if (name === "marks") Marks.render();
     if (name === "mistakes") Mistakes.render();
+    if (name === "settings") Settings.render();
+    Speech.stop();
 
     for (const page of document.querySelectorAll(".page")) {
       page.hidden = page.id !== "page-" + name;
@@ -59,7 +70,7 @@ const App = {
       text.append("List " + number, progress);
 
       const label = document.createElement("label");
-      label.className = radio.disabled ? "option disabled" : "option";
+      label.className = "choice";
       label.append(radio, text);
       container.appendChild(label);
     }
@@ -74,9 +85,8 @@ const App = {
 
     const options = this.getOptions();
     const isQuiz = options.mode === "quiz";
-    document.getElementById("spelling-option").hidden = options.mode !== "zh-en";
     document.getElementById("quiz-panel").hidden = !isQuiz;
-    document.getElementById("level-panel").hidden = isQuiz || !options.spelling;
+    document.getElementById("level-panel").hidden = options.mode !== "spell"; // 只有拼写才分对错
     document.getElementById("order-panel").hidden = isQuiz; // 测验总是随机出题
     document.getElementById("marked-label").textContent = isQuiz ? "全部标记词" : "只学标记词";
     document.getElementById("btn-start").textContent = isQuiz ? "开始测验" : "开始学习";
@@ -85,18 +95,32 @@ const App = {
       this.renderProgress(options, String(number));
     }
     this.renderProgress(options, "marked");
-    if (markedCount === 0) {
-      document.getElementById("range-progress-marked").textContent = "还没有标记的单词";
-    }
+    if (markedCount === 0) this.showProgress("marked", "还没有标记的单词");
     this.showMessage("");
   },
 
-  // 显示一个范围的情况：背单词时是“已背 3 / 15”，测验时是“标记 2 个”
+  // 显示一个范围的情况：背单词时是“已背 3/15”和进度条，测验时是“标记 2 个”
   renderProgress(options, range) {
-    const text = options.mode === "quiz"
-      ? "标记 " + WordBank.getMarkedIn(range).length + " 个"
-      : "已背 " + Cards.getSavedDone({ ...options, range }).length + " / " + WordBank.getRange(range).length;
-    document.getElementById("range-progress-" + range).textContent = text;
+    const total = WordBank.getRange(range).length;
+    if (total === 0 && range !== "marked") {
+      this.showProgress(range, "还没导入");
+      return;
+    }
+    if (options.mode === "quiz") {
+      this.showProgress(range, "标记 " + WordBank.getMarkedIn(range).length + " 个");
+      return;
+    }
+    const done = Cards.getSavedDone({ ...options, range }).length;
+    this.showProgress(range, "已背 " + done + "/" + total, done / Math.max(total, 1));
+  },
+
+  // 写上一个范围的说明文字；传了 ratio（0 到 1，背完的比例）就再画一条进度条
+  showProgress(range, text, ratio) {
+    const label = document.getElementById("range-progress-" + range);
+    label.textContent = text;
+    const hasBar = ratio !== undefined;
+    label.classList.toggle("progress-bar", hasBar);
+    if (hasBar) label.style.setProperty("--done", ratio); // 样式表用 --done 算出进度条的长度
   },
 
   // 读取一组单选框当前选中的值，name 是这组单选框的名字
@@ -106,13 +130,10 @@ const App = {
 
   // 把首页的所有选择整理成一个对象，各项含义见 cards.js 的 options
   getOptions() {
-    const mode = this.getChoice("mode");
-    const spelling = mode === "en-zh" || document.getElementById("spelling").checked;
     return {
       range: this.getChoice("range"),
-      mode: mode,
-      spelling: spelling,
-      level: spelling ? this.getChoice("level") : "normal", // 不拼写就没有对错，只能是普通模式
+      mode: this.getChoice("mode"),
+      level: this.getChoice("level"),
       random: this.getChoice("order") === "random"
     };
   },

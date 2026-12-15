@@ -11,11 +11,18 @@ const WordBank = {
     return this.all.length;
   },
 
-  // 取出第 number 个 List 的单词（从 1 开始数）
+  // 全部导入以后一共有多少个词。单词是分批导入的，没导入完时也按这个数来分 List，
+  // 这样继续导入时，已有的单词不会换到别的 List，背诵进度也不会乱
+  getPlannedTotal() {
+    return Math.max(window.WORDS_TOTAL || 0, this.all.length);
+  },
+
+  // 取出第 number 个 List 的单词（从 1 开始数）；还没导入的 List 是空的
   // 按词库顺序平均分；除不尽时，前面的 List 各多 1 个词
   getList(number) {
-    const base = Math.floor(this.all.length / this.LIST_COUNT);
-    const extra = this.all.length % this.LIST_COUNT;
+    const total = this.getPlannedTotal();
+    const base = Math.floor(total / this.LIST_COUNT);
+    const extra = total % this.LIST_COUNT;
     const before = number - 1; // 前面有几个 List
     const start = before * base + Math.min(before, extra);
     const size = base + (number <= extra ? 1 : 0);

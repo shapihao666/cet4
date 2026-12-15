@@ -1,22 +1,20 @@
 // cards.js —— 负责卡片学习页
 // 每张卡片分几步（step）走：
 //   "word"    只看英文单词
-//   "meaning" 看单词和释义
 //   "recall"  只看中文释义，回想英文
-//   "spell"   藏起英文，看着释义拼写
-//   "result"  显示英文单词；如果刚拼写过，还显示对错
+//   "spell"   只看中文释义，拼写英文
+//   "result"  显示单词、释义和例句；如果刚拼写过，还显示对错
 //   "finish"  这个范围的单词全部背完了
-// 英→中：            word → meaning → spell → result
-// 中→英：            recall → result
-// 中→英（拼写模式）：spell → result
-// 例句和发音在 M4 加。
+// 英→中：  word → result（认识的词可以不看释义，直接去下一张）
+// 中→英：  recall → result
+// 拼写模式：spell → result
+// 例句里有英文答案，所以只在 result 这一步显示。
 
 const Cards = {
   // 这次学习的选择，由首页传进来：
   //   range    学习范围：List 号，或者 "marked"（标记词）
-  //   mode     卡片类型：en-zh 英→中，zh-en 中→英
-  //   spelling 要不要拼写（英→中一定要拼写）
-  //   level    背诵模式：normal 普通，strict 严格
+  //   mode     卡片类型：en-zh 英→中，zh-en 中→英，spell 拼写模式
+  //   level    拼写要求：normal 普通，strict 严格（只有拼写模式用到）
   //   random   是否乱序
   options: null,
   words: [],            // 这个范围的全部单词
@@ -39,10 +37,7 @@ const Cards = {
       event.stopPropagation(); // 只标记，不算点击卡片
       this.toggleMark();
     });
-    // 用鼠标点 ★ 时不抢走焦点，这样拼写到一半也能接着打字
-    markButton.addEventListener("mousedown", event => event.preventDefault());
 
-    document.getElementById("btn-spell").addEventListener("click", () => this.startSpelling());
     document.getElementById("spell-form").addEventListener("submit", event => {
       event.preventDefault(); // 阻止表单刷新网页
       this.checkSpelling();
@@ -63,9 +58,11 @@ const Cards = {
     this.render();
   },
 
-  // 进度按“卡片类型 + 背诵模式”分开存，这里算出用哪一份
+  // 每种卡片的进度分开存，拼写模式再按普通、严格分开。这里算出用哪一份
+  // "normal" 和 "zh-en-normal" 是以前就有的名字，改了会丢掉已有的进度
   getProgressKey(options) {
-    return options.mode === "zh-en" ? "zh-en-" + options.level : options.level;
+    if (options.mode === "spell") return "spell-" + options.level;
+    return options.mode === "zh-en" ? "zh-en-normal" : "normal";
   },
 
   // 读取这个范围本轮已背完的单词 id
@@ -88,9 +85,11 @@ const Cards = {
   // 换一张新卡片，从第一步开始。每次只画一张，所以词库再大也不会卡
   render() {
     const word = this.queue[this.index];
-    document.getElementById("card-word").textContent = word.word;
-    document.getElementById("card-phonetic").textContent = word.phonetic;
-    document.getElementById("card-senses").replaceChildren(...word.senses.map(this.createSense));
+    this.showWord(document.getElementById("card-word"), word.word);
+    this.showPhonetic(document.getElementById("card-phonetic"), word.phonetic);
+    document.getElementById("card-speak").replaceChildren(
+      Speech.createButton(word.word, "朗读这个单词")
+    );
     document.getElementById("spell-input").value = "";
     this.renderMark();
     this.setStep(this.getFirstStep());
@@ -98,13 +97,13 @@ const Cards = {
 
   // 每种卡片的第一步不一样
   getFirstStep() {
-    if (this.options.mode === "en-zh") return "word";
-    return this.options.spelling ? "spell" : "recall";
+    return { "en-zh": "word", "zh-en": "recall", "spell": "spell" }[this.options.mode];
   },
 
   // 切换步骤：决定这一步哪些内容显示、哪些藏起来
   setStep(step) {
     this.step = step;
+    document.getElementById("card").dataset.step = step; // 样式表按步骤调整卡片的排版
     const show = (id, visible) => { document.getElementById(id).hidden = !visible; };
 
     show("card", step !== "finish");
@@ -113,11 +112,11 @@ const Cards = {
 
     const hideEnglish = step === "recall" || step === "spell";
     show("card-word", !hideEnglish);
-    show("card-phonetic", !hideEnglish);
+    show("card-sound", !hideEnglish);
     show("card-hint", step === "word" || step === "recall");
     document.getElementById("card-hint-target").textContent = step === "recall" ? "英文" : "释义";
     show("card-senses", step !== "word");
-    show("btn-spell", step === "meaning");
+    this.renderSenses(step === "result");
     show("spell-form", step === "spell");
     show("spell-result", step === "spell" || step === "result");
 
@@ -131,9 +130,40 @@ const Cards = {
     document.getElementById("btn-prev").disabled = this.index === 0;
     document.getElementById("btn-next").disabled = !this.canNext();
 
+    // 例句很长时页面可能滑到了下面，每一步都从卡片最上面开始看
+    window.scrollTo(0, 0);
+
     // 让刚点过的按钮失去焦点，这样接着按空格或回车就是操作卡片
     if (document.activeElement) document.activeElement.blur();
     if (step === "spell") document.getElementById("spell-input").focus();
+  },
+
+  // 显示当前单词的所有义项；withExamples 决定要不要带例句
+  renderSenses(withExamples) {
+    const createSense = withExamples ? sense => Examples.createSense(sense) : this.createSense;
+    document.getElementById("card-senses").replaceChildren(
+      ...this.queue[this.index].senses.map(sense => createSense(sense))
+    );
+  },
+
+  // 显示单词。先量出单词的宽度是字号的几倍，写进 --width，
+  // 样式表用它算出字的大小，让长单词也能在一行里放下
+  showWord(element, word) {
+    element.textContent = word;
+    const pen = document.createElement("canvas").getContext("2d");
+    pen.font = "700 30px " + getComputedStyle(element).fontFamily; // 长单词显示出来大约就是 30px
+    element.style.setProperty("--width", pen.measureText(word).width / 30);
+  },
+
+  // 显示音标。有两种读音时，每种放进一个不换行的 <span>，
+  // 这样屏幕窄的时候只在“；”后面换行，不会把一个音标从中间断开
+  showPhonetic(element, phonetic) {
+    const parts = phonetic.split("；");
+    element.replaceChildren(...parts.map((part, i) => {
+      const span = document.createElement("span");
+      span.textContent = i < parts.length - 1 ? part + "；" : part;
+      return span;
+    }));
   },
 
   // 生成一条义项：词性 + 中文释义
@@ -159,8 +189,9 @@ const Cards = {
   // 显示本轮进度和已背完的单词
   renderDone() {
     const doneWords = this.words.filter(word => this.doneIds.has(word.id));
-    document.getElementById("card-progress").textContent =
-      this.getRangeName() + " · 已背 " + doneWords.length + " / " + this.words.length;
+    const progress = document.getElementById("card-progress");
+    progress.textContent = this.getRangeName() + " · 已背 " + doneWords.length + " / " + this.words.length;
+    progress.style.setProperty("--done", doneWords.length / this.words.length); // 进度条的长度
     document.getElementById("done-count").textContent = doneWords.length;
     document.getElementById("done-list").replaceChildren(...doneWords.map(word => {
       const item = document.createElement("li");
@@ -196,24 +227,15 @@ const Cards = {
 
   // 空格或回车：进行下一步
   advance() {
-    if (this.step === "word" || this.step === "recall") this.reveal();
-    else if (this.step === "meaning") this.startSpelling();
-    else if (this.step === "result") this.next();
+    if (this.step === "result") this.next();
+    else this.reveal();
   },
 
-  // 揭晓：英→中显示释义；中→英显示英文，不拼写时看过答案就算背完
+  // 揭晓：英→中显示释义，中→英显示英文。看过就算背完
   reveal() {
-    if (this.step === "word") {
-      this.setStep("meaning");
-    } else if (this.step === "recall") {
-      this.markDone(this.queue[this.index].id);
-      this.setStep("result");
-    }
-  },
-
-  // 藏起英文，开始拼写
-  startSpelling() {
-    this.setStep("spell");
+    if (this.step !== "word" && this.step !== "recall") return;
+    this.markDone(this.queue[this.index].id);
+    this.setStep("result");
   },
 
   // 判断拼写对错
@@ -262,15 +284,17 @@ const Cards = {
 
   // ---------- 翻卡片 ----------
 
-  // 能不能去下一张：揭晓或拼写过、已背完，或者正在回看前面的卡片
+  // 能不能去下一张：英→中随时可以；中→英要先看答案，拼写模式要先拼写
+  // 已经背完的词，或者正在回看前面的卡片时，也都可以
   canNext() {
-    return this.step === "result" || this.index < this.furthest ||
+    return this.step === "word" || this.step === "result" || this.index < this.furthest ||
       this.doneIds.has(this.queue[this.index].id);
   },
 
   // 上一张
   prev() {
     if (this.step === "finish" || this.index === 0) return;
+    Speech.stop(); // 这张还没读完的话，不再读
     this.index--;
     this.render();
   },
@@ -278,6 +302,8 @@ const Cards = {
   // 下一张
   next() {
     if (this.step === "finish" || !this.canNext()) return;
+    Speech.stop();
+    if (this.step === "word") this.markDone(this.queue[this.index].id); // 不看释义直接过，也算背完
 
     if (this.index === this.queue.length - 1) {
       if (this.isRoundDone()) {

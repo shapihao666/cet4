@@ -1,6 +1,5 @@
 // storage.js —— 负责读写浏览器的 localStorage（用户数据保存在这里）
 // 其他文件不直接碰 localStorage，都通过 Store 来读写。
-// 以后会加：导出/导入备份（M4）。
 
 const Store = {
   // 所有 key 的统一前缀，避免和别的网页数据混在一起
@@ -106,5 +105,65 @@ const Store = {
     const mistakes = this.getMistakes();
     delete mistakes[id];
     this.write("mistakes", mistakes);
+  },
+
+  // ---------- 设置 ----------
+  // 格式：{ "rate": 1 }，rate 是发音语速，1 是正常速度
+
+  // 读取设置；没有设置过的项目用默认值
+  getSettings() {
+    return { rate: 1, ...this.read("settings", {}) };
+  },
+
+  // 保存设置
+  saveSettings(settings) {
+    this.write("settings", settings);
+  },
+
+  // ---------- 备份 ----------
+  // 备份的格式：{ "cet4_marks": {...}, "cet4_progress": {...}, ... }
+
+  // 取出所有以 cet4_ 开头的数据
+  exportAll() {
+    const data = {};
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(this.PREFIX)) data[key] = this.read(key.slice(this.PREFIX.length), {});
+    }
+    return data;
+  },
+
+  // 检查一份备份能不能用，避免导入别的文件后网页出错
+  isValidBackup(backup) {
+    const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+    if (!isObject(backup)) return false;
+
+    const keys = Object.keys(backup);
+    const progress = backup[this.PREFIX + "progress"] || {};
+    const settings = backup[this.PREFIX + "settings"] || {};
+    return keys.length > 0 &&
+      keys.every(key => key.startsWith(this.PREFIX) && isObject(backup[key])) &&
+      Object.values(progress).every(ranges => isObject(ranges) && Object.values(ranges).every(Array.isArray)) &&
+      (settings.rate === undefined || typeof settings.rate === "number");
+  },
+
+  // 用备份替换现在的数据；中途失败就换回原来的数据，返回 false
+  importAll(backup) {
+    const old = this.exportAll();
+    if (this.replaceAll(backup)) return true;
+    this.replaceAll(old);
+    return false;
+  },
+
+  // 清空现在的数据，再写入 data 里的全部数据；全部写成功才返回 true
+  replaceAll(data) {
+    this.clearAll();
+    return Object.keys(data).every(key => this.write(key.slice(this.PREFIX.length), data[key]));
+  },
+
+  // 删除所有以 cet4_ 开头的数据
+  clearAll() {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(this.PREFIX)) localStorage.removeItem(key);
+    }
   }
 };

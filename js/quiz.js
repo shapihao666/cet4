@@ -56,8 +56,8 @@ const Quiz = {
 
     // 只把题目该有的内容放进页面，另外两种题型里不能出现英文答案
     const showEnglish = type === "choose-zh";
-    document.getElementById("quiz-word").textContent = showEnglish ? word.word : "";
-    document.getElementById("quiz-phonetic").textContent = showEnglish ? word.phonetic : "";
+    Cards.showWord(document.getElementById("quiz-word"), showEnglish ? word.word : "");
+    Cards.showPhonetic(document.getElementById("quiz-phonetic"), showEnglish ? word.phonetic : "");
     document.getElementById("quiz-senses").replaceChildren(
       ...(showEnglish ? [] : word.senses.map(Cards.createSense))
     );
@@ -183,15 +183,15 @@ const Quiz = {
     title.textContent = word.word;
 
     const phonetic = document.createElement("span");
-    phonetic.className = "answer-phonetic";
-    phonetic.textContent = word.phonetic;
+    phonetic.className = "phonetic";
+    Cards.showPhonetic(phonetic, word.phonetic);
 
     const senses = document.createElement("ul");
     senses.className = "senses";
     senses.append(...word.senses.map(sense => Examples.createSense(sense)));
 
     const answer = document.getElementById("quiz-answer");
-    answer.replaceChildren(title, phonetic, senses);
+    answer.replaceChildren(title, phonetic, Speech.createButton(word.word, "朗读这个单词"), senses);
     answer.hidden = false;
   },
 
@@ -207,6 +207,7 @@ const Quiz = {
   // 下一题；没答完不能跳过，最后一题答完就显示结束页
   next() {
     if (!this.answered) return;
+    Speech.stop(); // 这一题还没读完的话，不再读
     if (this.index === this.questions.length - 1) {
       this.answered = false; // 测验已结束，再按空格不会有反应
       this.renderEnd();

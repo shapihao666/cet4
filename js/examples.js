@@ -1,5 +1,4 @@
-// examples.js —— 负责显示例句
-// 现在只有测验用到；M4 会加到单词卡片上，并加上朗读按钮。
+// examples.js —— 负责显示例句，单词卡片和测验都用它
 
 const Examples = {
   // 生成一条义项：词性 + 中文释义，下面是这个义项自己的例句
@@ -10,14 +9,18 @@ const Examples = {
     const box = document.createElement("div");
     box.className = "examples";
     const examples = sense.examples || [];
-    if (examples.length === 0) box.textContent = "暂无例句";
-    else box.append(...examples.map(example => this.createExample(example)));
+    if (examples.length === 0) {
+      box.textContent = "暂无例句";
+      box.classList.add("none"); // 样式表把它放到释义右边，不单独占一行
+    } else {
+      box.append(...examples.map(example => this.createExample(example)));
+    }
 
     item.append(box);
     return item;
   },
 
-  // 生成一个例句：英文 + “显示翻译”按钮；中文翻译默认藏起来
+  // 生成一个例句：英文、🔊 朗读整句、“显示翻译”按钮；中文翻译默认藏起来
   createExample(example) {
     const en = document.createElement("p");
     en.lang = "en";
@@ -30,19 +33,20 @@ const Examples = {
 
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "btn-link";
+    button.className = "btn-link keep-focus";
     button.textContent = "显示翻译";
     button.addEventListener("click", () => {
       zh.hidden = !zh.hidden;
       button.textContent = zh.hidden ? "显示翻译" : "隐藏翻译";
     });
 
-    // 用鼠标点时不抢走焦点，这样接着按空格还是“下一题”
-    button.addEventListener("mousedown", event => event.preventDefault());
+    const tools = document.createElement("div");
+    tools.className = "example-tools";
+    tools.append(Speech.createButton(example.en, "朗读例句"), button);
 
     const box = document.createElement("div");
     box.className = "example";
-    box.append(en, button, zh);
+    box.append(en, tools, zh);
     return box;
   },
 

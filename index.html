@@ -2,11 +2,14 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>四级单词卡</title>
   <!-- iPhone：添加到主屏幕后，像 App 一样全屏打开 -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <!-- 手机浏览器顶部的颜色，和网页背景一样；白天、夜间各一个 -->
+  <meta name="theme-color" content="#dfe8da" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141a17" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="stylesheet" href="css/style.css">
@@ -15,7 +18,11 @@
 
   <!-- ========== 首页：选择学习范围 ========== -->
   <main id="page-home" class="page">
-    <h1>四级单词卡</h1>
+    <header class="home-top">
+      <img class="logo" src="icon.png" alt="" width="44" height="44">
+      <h1>四级单词卡</h1>
+      <button id="btn-settings" class="btn" type="button">设置</button>
+    </header>
     <p class="stats">
       词库共 <strong id="total-count">0</strong> 个单词，已标记 <strong id="marked-count">0</strong> 个
     </p>
@@ -30,8 +37,8 @@
     <section class="panel">
       <h2>选择 List</h2>
       <!-- 20 个 List 由 js/app.js 根据词库自动生成 -->
-      <div id="list-options" class="option-grid list-grid"></div>
-      <label class="option">
+      <div id="list-options" class="choices list-choices"></div>
+      <label class="choice marked-choice">
         <input type="radio" name="range" value="marked" autocomplete="off">
         <span><span id="marked-label">只学标记词</span><small id="range-progress-marked"></small></span>
       </label>
@@ -39,16 +46,12 @@
 
     <section class="panel">
       <h2>卡片类型</h2>
-      <div class="option-grid">
-        <label class="option"><input type="radio" name="mode" value="en-zh" checked autocomplete="off"> 英→中卡片</label>
-        <label class="option"><input type="radio" name="mode" value="zh-en" autocomplete="off"> 中→英卡片</label>
-        <label class="option"><input type="radio" name="mode" value="quiz" autocomplete="off"> 标记词测验</label>
+      <div class="choices mode-choices">
+        <label class="choice"><input type="radio" name="mode" value="en-zh" checked autocomplete="off"><span>英→中卡片<small>看英文，想中文</small></span></label>
+        <label class="choice"><input type="radio" name="mode" value="zh-en" autocomplete="off"><span>中→英卡片<small>看中文，想英文</small></span></label>
+        <label class="choice"><input type="radio" name="mode" value="spell" autocomplete="off"><span>拼写模式<small>看中文，拼英文</small></span></label>
+        <label class="choice"><input type="radio" name="mode" value="quiz" autocomplete="off"><span>标记词测验<small>只考标记过的词</small></span></label>
       </div>
-      <!-- 只有选了中→英卡片才显示 -->
-      <label id="spelling-option" class="option" hidden>
-        <input type="checkbox" id="spelling" autocomplete="off">
-        <span>拼写模式<small>看着释义先拼写，再显示答案；不勾选时，看过答案就算背完</small></span>
-      </label>
     </section>
 
     <!-- 只有选了标记词测验才显示 -->
@@ -65,29 +68,34 @@
       <p class="note">每个标记词最多考一次；标记词不够时，有几个就考几题。</p>
     </section>
 
-    <!-- 中→英卡片不拼写时没有对错，这一块会藏起来 -->
-    <section id="level-panel" class="panel">
-      <h2>背诵模式</h2>
-      <label class="option">
-        <input type="radio" name="level" value="normal" checked autocomplete="off">
-        <span>普通模式<small>拼写一遍就算背完，对错都算</small></span>
-      </label>
-      <label class="option">
-        <input type="radio" name="level" value="strict" autocomplete="off">
-        <span>严格模式<small>拼对才算背完，拼错的词会再次出现</small></span>
-      </label>
+    <!-- 只有选了拼写模式才显示 -->
+    <section id="level-panel" class="panel" hidden>
+      <h2>拼写要求</h2>
+      <div class="choices level-choices">
+        <label class="choice">
+          <input type="radio" name="level" value="normal" checked autocomplete="off">
+          <span>普通模式<small>拼写一遍就算背完，对错都算</small></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="level" value="strict" autocomplete="off">
+          <span>严格模式<small>拼对才算背完，拼错的词会再次出现</small></span>
+        </label>
+      </div>
     </section>
 
     <section id="order-panel" class="panel">
       <h2>顺序</h2>
-      <div class="option-grid">
-        <label class="option"><input type="radio" name="order" value="normal" checked autocomplete="off"> 按顺序</label>
-        <label class="option"><input type="radio" name="order" value="random" autocomplete="off"> 乱序</label>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="order" value="normal" checked autocomplete="off"><span>按顺序<small>已打乱，不按字母排</small></span></label>
+        <label class="choice"><input type="radio" name="order" value="random" autocomplete="off"><span>乱序<small>每次开始都重新打乱</small></span></label>
       </div>
     </section>
 
-    <p id="home-message" class="message" role="alert" hidden></p>
-    <button id="btn-start" class="btn btn-primary btn-wide" type="button">开始学习</button>
+    <!-- bottom-bar：停在屏幕底部，不用滑到最下面也能点 -->
+    <div class="bottom-bar">
+      <p id="home-message" class="message" role="alert" hidden></p>
+      <button id="btn-start" class="btn btn-primary btn-wide" type="button">开始学习</button>
+    </div>
     <div class="home-links">
       <button id="btn-marks" class="btn" type="button">标记词列表</button>
       <button id="btn-mistakes" class="btn" type="button">错题集（<span id="mistake-count">0</span> 词）</button>
@@ -100,18 +108,20 @@
   <main id="page-cards" class="page" hidden>
     <header class="card-top">
       <button id="btn-home" class="btn" type="button">返回首页</button>
-      <span id="card-progress" class="progress"></span>
+      <span id="card-progress" class="progress progress-bar"></span>
     </header>
 
     <article id="card" class="card">
-      <button id="btn-mark" class="btn-mark" type="button" title="标记 / 取消标记（M 键）" aria-label="标记这个单词">★</button>
+      <button id="btn-mark" class="btn-mark keep-focus" type="button" title="标记 / 取消标记（M 键）" aria-label="标记这个单词"></button>
       <div id="card-word" class="card-word" lang="en"></div>
-      <div id="card-phonetic" class="card-phonetic"></div>
+      <!-- 音标和 🔊 按钮；按钮由 js/speech.js 生成 -->
+      <div id="card-sound" class="card-sound">
+        <span id="card-phonetic" class="phonetic"></span>
+        <span id="card-speak"></span>
+      </div>
+      <!-- 义项和例句，由 js/cards.js 和 js/examples.js 生成 -->
       <ul id="card-senses" class="senses" hidden></ul>
       <p id="card-hint" class="card-hint">点击卡片<span class="key-hint">或按空格</span>，显示<span id="card-hint-target"></span></p>
-
-      <!-- 看完释义后，点这个按钮开始拼写 -->
-      <button id="btn-spell" class="btn btn-primary" type="button" hidden>开始拼写<span class="key-hint">（空格）</span></button>
 
       <!-- 拼写框：关掉浏览器的自动填写、自动大写和拼写检查，避免泄露答案 -->
       <form id="spell-form" class="spell-form" hidden>
@@ -131,7 +141,7 @@
       <button id="btn-again" class="btn btn-primary" type="button">再背一轮</button>
     </section>
 
-    <footer id="card-nav" class="card-nav">
+    <footer id="card-nav" class="card-nav bottom-bar">
       <button id="btn-prev" class="btn" type="button">← 上一张</button>
       <button id="btn-next" class="btn btn-primary" type="button">下一张 →</button>
     </footer>
@@ -154,7 +164,7 @@
       <p id="quiz-tip" class="quiz-tip"></p>
       <!-- 题目：看英文选中文时显示单词，另外两种题型显示释义 -->
       <div id="quiz-word" class="card-word" lang="en"></div>
-      <div id="quiz-phonetic" class="card-phonetic"></div>
+      <div id="quiz-phonetic" class="phonetic"></div>
       <ul id="quiz-senses" class="senses"></ul>
 
       <!-- 作答：选择题是 4 个选项，拼写题是输入框 -->
@@ -211,15 +221,57 @@
     <ul id="mistakes-list" class="word-list"></ul>
   </main>
 
+  <!-- ========== 设置页 ========== -->
+  <main id="page-settings" class="page" hidden>
+    <header class="card-top">
+      <button id="btn-settings-home" class="btn" type="button">返回首页</button>
+    </header>
+    <h1>设置</h1>
+
+    <section class="panel">
+      <h2>发音语速</h2>
+      <div class="rate-row">
+        <input type="range" id="rate" min="0.5" max="1.5" step="0.1" aria-label="发音语速" autocomplete="off">
+        <span id="rate-text" class="rate-text"></span>
+      </div>
+      <button id="btn-try-rate" class="btn" type="button"><span class="icon-speak">试听</span></button>
+      <p class="note">听不到声音时，请调大音量，并关掉手机的静音模式。</p>
+    </section>
+
+    <section class="panel">
+      <h2>备份</h2>
+      <p class="note">把背诵进度、标记、错题集和设置存成一个文件。换手机，或者想把进度搬到电脑上时，在新设备上导入这个文件。</p>
+      <div class="button-row">
+        <button id="btn-export" class="btn" type="button">导出备份</button>
+        <button id="btn-import" class="btn" type="button">导入备份</button>
+      </div>
+      <!-- 选文件的控件不好看，所以藏起来，点“导入备份”时打开它 -->
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+    </section>
+
+    <section class="panel">
+      <h2>重置</h2>
+      <p class="note">清空这台设备上的背诵进度、标记、错题集和设置。建议先导出备份。</p>
+      <div class="button-row">
+        <button id="btn-reset" class="btn btn-danger" type="button">重置所有数据</button>
+      </div>
+    </section>
+
+    <!-- 备份和重置的结果，停在屏幕底部 -->
+    <p id="settings-message" class="toast" role="status" hidden></p>
+  </main>
+
   <!-- 脚本按顺序加载：先数据，再工具，最后是启动整个网页的 app.js -->
   <script src="data/words.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/words.js"></script>
+  <script src="js/speech.js"></script>
   <script src="js/examples.js"></script>
   <script src="js/cards.js"></script>
   <script src="js/mistakes.js"></script>
   <script src="js/marks.js"></script>
   <script src="js/quiz.js"></script>
+  <script src="js/settings.js"></script>
   <script src="js/offline.js"></script>
   <script src="js/app.js"></script>
 </body>

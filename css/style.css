@@ -1,14 +1,66 @@
-/* 全站样式。颜色集中写在这里，想换颜色只改这一处 */
+/* 全站样式。颜色和字体集中写在最前面，想换颜色只改这里。
+   配色是为长时间背单词选的：背景是浅豆沙绿，卡片是米色的纸，字是深墨绿，不用刺眼的纯白和纯黑。
+   改完颜色要运行 tests/colors.test.js，检查每个页面的字是不是都看得清 */
 :root {
-  --bg: #f3f5f4;
-  --panel: #ffffff;
-  --text: #1f2a27;
-  --muted: #5d6b66;
-  --line: #d5ddda;
-  --primary: #17694f;
-  --primary-dark: #10503c;
-  --danger: #b3261e;
-  --star: #e0a100;
+  color-scheme: light dark; /* 让输入框、滚动条也跟着换成白天或夜间的样子 */
+  scrollbar-color: var(--scroll) transparent; /* 电脑上的滚动条不要一条白边 */
+  scrollbar-gutter: stable; /* 一直给滚动条留着位置，它出现时画面不会左右晃 */
+
+  --bg: #dfe8da;            /* 网页背景：浅豆沙绿 */
+  --panel: #f8f6ec;         /* 卡片和面板：米色的纸 */
+  --tile: #ecedde;          /* 没选中的选项、例句的底色 */
+  --field: #fffdf6;         /* 输入框 */
+  --text: #2b3630;          /* 正文：深墨绿 */
+  --muted: #58675d;         /* 次要的文字 */
+  --line: #d5dbc9;          /* 分隔线、边框 */
+  --primary: #2d6a53;       /* 主色：松绿，用在文字、图标、边框上 */
+  --primary-soft: #dbe7d9;  /* 浅松绿：选中的选项、🔊 按钮 */
+  --fill: #2d6a53;          /* 主要按钮的底色 */
+  --fill-dark: #235542;     /* 鼠标移到主要按钮上时 */
+  --on-fill: #faf8ef;       /* 主要按钮上的字 */
+  --danger: #a33b2c;        /* 答错、删除：砖红 */
+  --danger-soft: #f3e0d6;
+  --mark: #f2dd9b;          /* 例句里的单词，像用荧光笔画过 */
+  --star: #b87d0c;          /* ★ */
+  --stack-1: #eff0e2;       /* 卡片下面露出来的第二张、第三张 */
+  --stack-2: #e7ebda;
+  --shadow: rgba(43, 54, 48, 0.1);
+  --scroll: #a7b5a4;        /* 电脑上的滚动条 */
+
+  --sans: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  /* 英文用词典那样的衬线字体，l 和 I、rn 和 m 不容易看混。都是手机和电脑自带的，没有网络也能用 */
+  --serif: ui-serif, Georgia, "Noto Serif", serif;
+
+  /* 图标：直接写在这里，不用另外的文件。颜色由用它的地方决定 */
+  --icon-speak: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.6v4.8h3.3l4.2 3.5V6.1L7.3 9.6z' fill='%23000'/%3E%3Cpath d='M15.2 9a4.3 4.3 0 0 1 0 6M17.9 6.3a8.1 8.1 0 0 1 0 11.4'/%3E%3C/svg%3E");
+  --icon-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 3.4l2.65 5.37 5.93.86-4.29 4.18 1.01 5.9L12 16.92l-5.3 2.79 1.01-5.9-4.29-4.18 5.93-.86z'/%3E%3C/svg%3E");
+  --icon-star-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 3.4l2.65 5.37 5.93.86-4.29 4.18 1.01 5.9L12 16.92l-5.3 2.79 1.01-5.9-4.29-4.18 5.93-.86z'/%3E%3C/svg%3E");
+}
+
+/* 夜间：手机或电脑开了深色模式时，自动换成这一套 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141a17;
+    --panel: #1f2723;
+    --tile: #2a332e;
+    --field: #171e1a;
+    --text: #d6dcd1;
+    --muted: #9aa79e;
+    --line: #37423c;
+    --primary: #8fc4a8;
+    --primary-soft: #2b3d34;
+    --fill: #35705a;
+    --fill-dark: #2e6350;
+    --on-fill: #eef3ea;
+    --danger: #e59a8a;
+    --danger-soft: #43302b;
+    --mark: #5a4b22;
+    --star: #dcb04c;
+    --stack-1: #1b221e;
+    --stack-2: #181e1b;
+    --shadow: rgba(0, 0, 0, 0.35);
+    --scroll: #4c5a52;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -20,269 +72,472 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-  line-height: 1.6;
+  font-family: var(--sans);
+  line-height: 1.65;
   touch-action: manipulation; /* 手机上连续快点按钮时，不会误触发放大 */
 }
 
+/* env(safe-area-inset-…) 是 iPhone 的刘海和底部横条占的地方，内容要避开 */
 .page {
   max-width: 720px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    24px max(16px, env(safe-area-inset-left));
 }
 
-/* ---------- 首页 ---------- */
-h1 { margin: 0; font-size: 28px; }
-h2 { margin: 0 0 8px; font-size: 17px; }
-
-.stats { margin: 4px 0 20px; color: var(--muted); }
-.stats strong { color: var(--text); }
+h1 { margin: 0; font-size: 26px; line-height: 1.4; }
+h2 { margin: 0 0 12px; font-size: 16px; }
 
 .panel {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   padding: 16px;
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px var(--shadow);
 }
-
-/* 选项自动排成多列，屏幕窄时变成一列 */
-.option-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  column-gap: 12px;
-}
-
-.option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px; /* 手机上手指容易点中 */
-  cursor: pointer;
-}
-.option input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
-.option.disabled { color: var(--muted); cursor: not-allowed; }
-
+.note { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 .message { margin: 0 0 12px; color: var(--danger); }
+
+/* 页面最上面的一行：一个靠左，一个靠右 */
+.home-top, .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-top { margin-bottom: 16px; }
+
+/* 停在屏幕底部的按钮栏：内容比屏幕长时，按钮也一直看得见 */
+.bottom-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1; /* 盖在滚动的内容上面 */
+  margin: 0 -16px;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--bg) 16px); /* 上边缘慢慢变淡 */
+}
 
 /* ---------- 按钮 ---------- */
 .btn {
-  min-height: 44px;
+  min-height: 44px; /* 手机上手指容易点中 */
   padding: 8px 18px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--panel);
   color: var(--text);
   font: inherit;
   cursor: pointer;
 }
+.panel .btn { border-color: transparent; background: var(--tile); } /* 面板里的按钮换个底色，才看得出来 */
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn:focus-visible, .btn-mark:focus-visible, .option input:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
-}
-.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-.btn-wide { width: 100%; font-size: 17px; }
-.btn-danger { color: var(--danger); }
-/* 能用鼠标悬停时才变色；手机上点过之后颜色会卡住，所以不用 */
-@media (hover: hover) {
-  .btn:hover { border-color: var(--primary); }
-  .btn-primary:hover { background: var(--primary-dark); }
-  .btn-danger:hover { border-color: var(--danger); }
-  .btn-mark:hover { background: var(--bg); }
-}
+.btn-primary { border-color: var(--fill); background: var(--fill); color: var(--on-fill); font-weight: 700; }
+.btn-wide { width: 100%; min-height: 54px; border-radius: 16px; font-size: 18px; letter-spacing: 0.05em; }
+.btn-danger, .panel .btn-danger { color: var(--danger); }
 
-/* ---------- 卡片页 ---------- */
-.card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
+/* 图标：用图标的形状把底色“剪”出来，所以图标的颜色就是文字的颜色 */
+.btn-speak::before, .icon-speak::before, .btn-mark::before {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 22px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-speak) center / contain no-repeat;
+  mask: var(--icon-speak) center / contain no-repeat;
 }
-.progress { color: var(--muted); font-variant-numeric: tabular-nums; }
+.icon-speak { display: inline-flex; align-items: center; gap: 8px; }
 
-.card {
-  position: relative; /* 让右上角的 ★ 以卡片为准定位 */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 340px;
-  padding: 56px 20px 32px; /* 上面多留一些，长单词不会碰到 ★ */
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  cursor: pointer;
-}
-/* 标记按钮：没标记是空心灰色，标记后是实心金色 */
-.btn-mark {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 48px;
-  height: 48px;
+/* 🔊 按钮 */
+.btn-speak {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
-  border-radius: 8px;
-  background: none;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--muted);
-  font-size: 30px;
-  line-height: 1;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
   cursor: pointer;
 }
-.btn-mark[aria-pressed="true"] { color: var(--star); -webkit-text-stroke-color: var(--star); }
 
-.card-word {
-  max-width: 100%;
-  font-size: clamp(32px, 9vw, 52px);
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.card-phonetic {
-  margin-top: 8px;
-  color: var(--muted);
-  font-family: "Segoe UI", "Lucida Sans Unicode", Arial, sans-serif;
-  font-size: 19px;
-}
-.card-hint { margin: 32px 0 0; color: var(--muted); }
-
-.senses {
-  width: 100%;
-  max-width: 480px;
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 19px;
-}
-.senses li {
-  display: flex;
-  gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-.sense-pos { flex: 0 0 40px; color: var(--primary); font-weight: 700; }
-
-.card-nav { display: flex; gap: 12px; margin-top: 16px; }
-.card-nav .btn { flex: 1; }
-
-/* ---------- 首页的 List 和背诵模式 ---------- */
-.list-grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
-.list-grid .option { min-height: 56px; }
-.option small { display: block; color: var(--muted); font-size: 14px; line-height: 1.4; }
-.home-links { display: flex; gap: 12px; margin-top: 12px; }
-.home-links .btn { flex: 1; }
-
-/* ---------- 拼写 ---------- */
-#btn-spell { margin-top: 20px; }
-.spell-form { width: 100%; max-width: 480px; margin-top: 20px; }
-.spell-form label { color: var(--muted); }
-.spell-row { display: flex; gap: 8px; margin-top: 6px; }
-.spell-row input {
-  flex: 1;
-  min-width: 0;
-  min-height: 48px;
-  padding: 8px 12px;
-  border: 1px solid var(--muted);
-  border-radius: 8px;
-  color: var(--text);
-  font: inherit;
-  font-size: 20px;
-}
-.spell-row input:focus { outline: 3px solid var(--primary); outline-offset: 1px; }
-.spell-result { margin: 16px 0 0; text-align: center; overflow-wrap: anywhere; }
-.spell-result.right { color: var(--primary); font-weight: 700; }
-.spell-result.wrong { color: var(--danger); font-weight: 700; }
-
-/* ---------- 本轮已背完的单词 ---------- */
-#round-done { cursor: default; }
-#round-title { font-size: 26px; }
-.done-panel { margin-top: 16px; }
-.done-panel summary { cursor: pointer; }
-.done-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--muted);
-}
-
-/* ---------- 标记词列表、错题集 ---------- */
-.word-list { margin: 16px 0 0; padding: 0; list-style: none; }
-.word-item { display: flex; align-items: flex-start; gap: 12px; }
-.item-info { flex: 1; min-width: 0; }
-.item-info strong { margin-right: 12px; font-size: 21px; overflow-wrap: anywhere; }
-.item-count { color: var(--danger); }
-.word-item .senses { margin-top: 8px; font-size: 16px; }
-.word-item .senses li { padding: 6px 0; }
-.word-item .btn { flex: none; }
-
-/* ---------- 标记词测验 ---------- */
-.option .number-input {
-  width: 90px;
-  height: 40px;
-  padding: 4px 10px;
-  border: 1px solid var(--muted);
-  border-radius: 8px;
-  color: var(--text);
-  font: inherit;
-}
-.number-input:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
-.note { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-
-.quiz-card { justify-content: flex-start; padding-top: 24px; cursor: default; }
-.quiz-tip { margin: 0 0 16px; color: var(--muted); }
-.quiz-card > .senses { margin-top: 0; }
-.quiz-options { display: grid; gap: 10px; width: 100%; max-width: 480px; margin-top: 24px; }
-.quiz-option { min-height: 52px; text-align: left; overflow-wrap: anywhere; }
-/* 答完后按钮不能再点，但文字要保持清楚 */
-.quiz-option:disabled { opacity: 1; cursor: default; border-color: var(--line); }
-.quiz-option.right { border: 2px solid var(--primary); color: var(--primary); font-weight: 700; }
-.quiz-option.wrong { border: 2px solid var(--danger); color: var(--danger); font-weight: 700; }
-.quiz-option.right::after { content: " ✓"; }
-.quiz-option.wrong::after { content: " ✗"; }
-#btn-quiz-next { margin-top: 16px; }
-
-.quiz-answer { width: 100%; max-width: 480px; margin-top: 28px; }
-.quiz-answer strong { margin-right: 12px; font-size: 24px; overflow-wrap: anywhere; }
-.answer-phonetic { color: var(--muted); font-family: "Segoe UI", "Lucida Sans Unicode", Arial, sans-serif; }
-.quiz-answer .senses { margin-top: 12px; }
-
-.quiz-score { text-align: center; }
-.quiz-score p { margin: 4px 0 0; color: var(--muted); }
-#quiz-right-words { margin: 0 0 12px; overflow-wrap: anywhere; }
-
-/* ---------- 例句 ---------- */
-.sense-with-examples { flex-wrap: wrap; }
-.sense-with-examples > span:nth-child(2) { flex: 1; } /* 释义占满这一行剩下的地方 */
-.examples { flex: 0 0 100%; padding-left: 52px; color: var(--muted); font-size: 16px; }
-.example { margin-bottom: 8px; }
-.example p { margin: 0; }
-.example p[lang="en"] { color: var(--text); }
-.example mark { background: #fff0c2; color: inherit; font-weight: 700; }
+/* 像链接一样的文字按钮，例如“显示翻译” */
 .btn-link {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--primary);
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
-.btn-link:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 
-/* ---------- iPhone 和离线 ---------- */
-/* 手机没有空格键，藏起键盘提示 */
-@media (hover: none) {
-  .key-hint { display: none; }
+/* 用键盘选到某个按钮时，显示一圈边框 */
+button:focus-visible, summary:focus-visible, .option input:focus-visible,
+.rate-row input:focus-visible, .choice input:focus-visible + span {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 
+/* 能用鼠标悬停时才变色；手机上点过之后颜色会卡住，所以不用 */
+@media (hover: hover) {
+  .btn:hover:enabled, .choice:hover > span { border-color: var(--primary); }
+  .btn-primary:hover:enabled { background: var(--fill-dark); }
+  .btn-danger:hover:enabled { border-color: var(--danger); }
+  .btn-mark:hover { background: var(--tile); }
+}
+
+/* ---------- 首页 ---------- */
+.logo { border-radius: 11px; }
+.home-top h1 { flex: 1; }
+.stats { margin: 10px 0 18px; color: var(--muted); }
+.stats strong { color: var(--text); }
+.home-links { display: flex; gap: 10px; margin-top: 4px; }
+.home-links .btn { flex: 1; padding: 8px 4px; }
+
+/* 单选项做成小方块。真正的单选框是透明的，铺满整个方块，所以点哪里都能选中 */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); /* 排不下时自动换行 */
+  gap: 8px;
+}
+.choice { position: relative; display: flex; }
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 48px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--tile);
+  text-align: center;
+}
+.choice input:checked + span {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary); /* 让边框看起来更粗 */
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+}
+.choice input:disabled { cursor: not-allowed; }
+.choice input:disabled + span { opacity: 0.45; }
+.choice small, .option small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.list-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mode-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.level-choices { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.marked-choice { margin-top: 8px; }
+.list-choices .choice > span, .level-choices .choice > span, .marked-choice > span { text-align: left; }
+@media (min-width: 600px) {
+  .list-choices { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .mode-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* 进度条：js 把背完的比例（0 到 1）写进 --done，这里算出绿色部分的长度 */
+.progress-bar::after {
+  content: "";
+  display: block;
+  height: 5px;
+  margin-top: 5px;
+  border-radius: 3px;
+  background: linear-gradient(var(--primary), var(--primary)) no-repeat var(--line);
+  background-size: calc(var(--done) * 100%) 100%;
+}
+
+/* 可以多选的选项：前面有打勾的小框 */
+.option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  column-gap: 12px;
+}
+.option { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.option input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.option .number-input {
+  width: 90px;
+  height: 40px;
+  padding: 4px 10px;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+}
+.number-input:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
+
+/* ---------- 卡片 ---------- */
+.progress { color: var(--muted); font-variant-numeric: tabular-nums; }
+.card-top .progress-bar { min-width: 150px; text-align: right; }
+
+.card {
+  --word-top: clamp(60px, 11vh, 120px); /* 单词离卡片上边有多远；不小于 60px，长单词才不会碰到 ★ */
+  position: relative; /* 让右上角的 ★ 以卡片为准定位 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 380px;
+  padding: 60px 20px 28px;
+  background: var(--panel);
+  border-radius: 22px;
+  box-shadow: 0 1px 2px var(--shadow);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent; /* 手机上点卡片时，整张卡片不要闪灰色 */
+}
+/* 像一叠单词卡：下面露出第二张、第三张的边，是用阴影画的 */
+#card, #quiz-card {
+  margin-bottom: 12px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 13px 0 -7px var(--stack-1), 0 13px 0 -6px var(--line),
+    0 25px 0 -14px var(--stack-2), 0 25px 0 -13px var(--line);
+}
+#card, #round-done { min-height: clamp(380px, 100vh - 260px, 560px); }
+/* 看单词、看释义时，单词都在同一个位置：翻开时不会跳，背久了眼睛不累 */
+.card[data-step="word"], .card[data-step="result"] { justify-content: flex-start; padding-top: var(--word-top); }
+/* 拼写时内容靠上，手机弹出键盘后也看得见释义和输入框 */
+.card[data-step="spell"] { justify-content: flex-start; }
+
+/* 标记按钮：没标记是空心灰色，标记后是实心金色 */
+.btn-mark {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.btn-mark::before {
+  width: 30px;
+  height: 30px;
+  -webkit-mask-image: var(--icon-star);
+  mask-image: var(--icon-star);
+}
+.btn-mark[aria-pressed="true"] { color: var(--star); }
+.btn-mark[aria-pressed="true"]::before { -webkit-mask-image: var(--icon-star-on); mask-image: var(--icon-star-on); }
+
+/* 单词：js 量出单词有多宽，写进 --width，单词越长字越小，保证在一行里放下 */
+.card-word {
+  max-width: 100%;
+  font-family: var(--serif);
+  font-size: clamp(20px, calc((100vw - var(--word-gap, 104px)) / var(--width, 5)), var(--word-max, 52px));
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.card-sound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  margin-top: 10px;
+}
+.phonetic {
+  color: var(--muted);
+  font-family: "Segoe UI", "Lucida Sans Unicode", Arial, sans-serif;
+  font-size: 19px;
+}
+.phonetic span { white-space: nowrap; }
+.card-hint { margin: 32px 0 0; color: var(--muted); font-size: 15px; }
+.card[data-step="word"] .card-hint { margin-top: auto; padding-top: 12px; } /* 放到卡片最下面 */
+
+/* “下一张”用得最多，做得比“上一张”宽一倍，拇指好点 */
+.card-nav { display: flex; gap: 10px; }
+.card-nav .btn { flex: 1; min-height: 54px; padding: 8px 4px; border-radius: 16px; }
+.card-nav .btn-primary { flex: 2; font-size: 17px; }
+
+/* ---------- 释义和例句 ---------- */
+.senses {
+  width: 100%;
+  max-width: 540px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 18px;
+}
+.senses li { display: flex; align-items: baseline; gap: 8px; padding: 13px 0; border-top: 1px solid var(--line); }
+/* 词性像词典里那样用斜体 */
+.sense-pos { flex: 0 0 46px; color: var(--primary); font-family: var(--serif); font-style: italic; }
+
+/* 带例句的义项：第一行是词性和释义，例句在下面占满一整行 */
+.sense-with-examples { flex-wrap: wrap; }
+.sense-with-examples > span:nth-child(2) { flex: 1; }
+.examples { display: grid; flex: 0 0 100%; gap: 8px; color: var(--muted); }
+.examples.none { flex: none; font-size: 13px; } /* “暂无例句”放在释义右边，不单独占一行 */
+.example { padding: 11px 14px 4px; border-radius: 12px; background: var(--tile); font-size: 16px; }
+.example p { margin: 0; overflow-wrap: anywhere; }
+.example p[lang="en"] { color: var(--text); font-family: var(--serif); font-size: 17px; line-height: 1.6; }
+/* 像荧光笔画在字的下半部分 */
+.example mark { padding: 0 1px; background: linear-gradient(transparent 45%, var(--mark) 45%); color: inherit; font-weight: 700; }
+.example .example-zh { padding-bottom: 9px; }
+.example .btn-speak { background: none; }
+.example-tools { display: flex; align-items: center; gap: 4px; margin-left: -11px; } /* 🔊 和句子左边对齐 */
+
+/* ---------- 拼写 ---------- */
+.spell-form { width: 100%; max-width: 540px; margin-top: 16px; }
+.spell-form label { color: var(--muted); font-size: 15px; }
+.spell-row { display: flex; gap: 8px; margin-top: 6px; }
+.spell-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+  background: var(--field);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 22px;
+}
+.spell-row input:focus { outline: 3px solid var(--primary); outline-offset: 1px; }
+.spell-result { margin: 16px 0 0; text-align: center; overflow-wrap: anywhere; }
+.spell-result.right, .spell-result.wrong { padding: 8px 16px; border-radius: 12px; font-weight: 700; }
+.spell-result.right { background: var(--primary-soft); color: var(--primary); }
+.spell-result.wrong { background: var(--danger-soft); color: var(--danger); }
+/* 拼写完，对错显示在卡片最上面，不会被很长的例句挤到屏幕外 */
+.card[data-step="result"] > .spell-result { order: -1; margin: calc(60px - var(--word-top)) 0 16px; } /* 离上边 60px，在 ★ 下面 */
+.card[data-step="result"] > .spell-result:empty { display: none; }
+
+/* ---------- 本轮已背完的单词 ---------- */
+#round-done { cursor: default; }
+#round-title { font-size: 26px; text-align: center; }
+#btn-again { min-width: 160px; min-height: 50px; }
+/* 平时不用看它，所以没有底色，不抢卡片的注意力 */
+.done-panel { margin: 12px 0 0; padding: 0 4px; background: none; box-shadow: none; color: var(--muted); font-size: 15px; }
+.done-panel summary { padding: 10px 0; cursor: pointer; }
+.done-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--serif);
+}
+.done-list:not(:empty) { margin-bottom: 12px; }
+
+/* ---------- 标记词列表、错题集 ---------- */
+.word-list { margin: 16px 0 0; padding: 0; list-style: none; }
+.word-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.item-info { flex: 1; min-width: 0; }
+.item-info strong { margin-right: 12px; font-family: var(--serif); font-size: 22px; overflow-wrap: anywhere; }
+.item-count { color: var(--danger); font-size: 15px; }
+.word-item .senses { margin-top: 6px; font-size: 16px; }
+.word-item .senses li { padding: 6px 0; }
+.word-item .btn { flex: none; }
+
+/* ---------- 标记词测验 ---------- */
+.quiz-card { justify-content: flex-start; padding-top: 24px; cursor: default; }
+.quiz-card .phonetic { margin-top: 8px; }
+.quiz-tip { margin: 0 0 16px; color: var(--muted); }
+.quiz-card > .senses { margin-top: 0; }
+.quiz-options { display: grid; gap: 10px; width: 100%; max-width: 540px; margin-top: 24px; }
+.quiz-option { min-height: 54px; border: 2px solid transparent; background: var(--tile); text-align: left; overflow-wrap: anywhere; }
+/* 答完后按钮不能再点，但文字要保持清楚 */
+.quiz-option:disabled { opacity: 1; cursor: default; }
+.quiz-option.right { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+.quiz-option.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); font-weight: 700; }
+.quiz-option.right::after { content: " ✓"; }
+.quiz-option.wrong::after { content: " ✗"; }
+#btn-quiz-next { margin-top: 16px; min-height: 50px; padding: 8px 32px; }
+
+/* 答完后显示的答案：单词、音标、🔊 排成一行，义项在下面 */
+.quiz-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  max-width: 540px;
+  margin-top: 28px;
+}
+.quiz-answer strong { max-width: 100%; font-family: var(--serif); font-size: 26px; overflow-wrap: anywhere; }
+.quiz-answer .phonetic { margin-top: 0; }
+.quiz-answer .senses { margin-top: 8px; }
+
+.quiz-score { padding: 28px 16px; text-align: center; }
+.quiz-score h1 { color: var(--primary); font-size: 32px; }
+.quiz-score p { margin: 4px 0 0; color: var(--muted); }
+#quiz-right-words { margin: 0 0 12px; font-family: var(--serif); overflow-wrap: anywhere; }
+
+/* ---------- 设置 ---------- */
+#page-settings h1 { margin-bottom: 16px; }
+.rate-row { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.rate-row input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--primary); }
+.rate-text { flex: none; font-variant-numeric: tabular-nums; }
+#btn-try-rate { margin-bottom: 8px; }
+.button-row { display: flex; gap: 12px; margin-top: 12px; }
+
+/* 备份和重置的结果：停在屏幕底部，点哪个按钮都看得见 */
+.toast {
+  position: sticky;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--text);
+  color: var(--panel);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- iPhone 和离线 ---------- */
 .install-hint { border: 2px solid var(--star); }
 .install-hint p { margin: 0; }
 .install-hint .note { margin-top: 6px; }
 .offline-status { margin-top: 16px; text-align: center; }
+
+/* 用手指操作的设备（手机、平板） */
+@media (hover: none) {
+  /* 没有空格键，藏起键盘提示 */
+  .key-hint { display: none; }
+
+  /* 卡片撑满屏幕，按钮栏每一步都在最底下同一个位置，方便用拇指点 */
+  #page-cards {
+    --screen: 100vh;
+    /* 卡片以外的东西一共有多高：“返回首页”一行、“本轮已背完”一行、按钮栏，再加上刘海和底部横条 */
+    --rest: calc(200px + max(20px, env(safe-area-inset-top)) + max(16px, env(safe-area-inset-bottom)));
+    display: flex;
+    flex-direction: column;
+    min-height: var(--screen);
+    padding-bottom: 0;
+  }
+  @supports (height: 100dvh) {
+    #page-cards { --screen: 100dvh; } /* 不算浏览器工具栏的屏幕高度；旧手机不认识，就用上面的 100vh */
+  }
+  #page-cards > .card { flex: 1 0 auto; min-height: max(190px, var(--screen) - var(--rest)); }
+  #page-cards > #card { flex: none; } /* 高度按屏幕算好，背完的词再多，卡片也不会越来越矮 */
+  .card-nav { order: 1; margin-top: auto; } /* 排到“本轮已背完”的后面，贴着屏幕底部 */
+  /* 背完一轮后没有按钮栏了，最下面要自己留空 */
+  #round-done:not([hidden]) ~ .done-panel { margin-bottom: max(16px, env(safe-area-inset-bottom)); }
+}
+
+/* 手机横着拿：屏幕很矮，卡片上面少留空，翻开后马上能看到意思。
+   这时单词和 ★ 一样高，所以字小一点，左右多留一些，不碰到 ★ */
+@media (max-height: 480px) and (min-width: 560px) {
+  .card { --word-top: 14px; --word-gap: 170px; --word-max: 44px; padding-bottom: 14px; }
+}
