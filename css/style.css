@@ -360,6 +360,7 @@ button:focus-visible, summary:focus-visible, .option input:focus-visible,
   color: var(--muted);
   font-family: "Segoe UI", "Lucida Sans Unicode", Arial, sans-serif;
   font-size: 19px;
+  text-align: center; /* 音标太长要换行时，每一行都居中 */
 }
 .phonetic span { white-space: nowrap; }
 .card-hint { margin: 32px 0 0; color: var(--muted); font-size: 15px; }
@@ -476,7 +477,7 @@ button:focus-visible, summary:focus-visible, .option input:focus-visible,
   margin-top: 28px;
 }
 .quiz-answer strong { max-width: 100%; font-family: var(--serif); font-size: 26px; overflow-wrap: anywhere; }
-.quiz-answer .phonetic { margin-top: 0; }
+.quiz-answer .phonetic { margin-top: 0; text-align: left; }
 .quiz-answer .senses { margin-top: 8px; }
 
 .quiz-score { padding: 28px 16px; text-align: center; }
