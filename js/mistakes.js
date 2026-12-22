@@ -31,6 +31,7 @@ const Mistakes = {
     const times = document.createElement("span");
     times.className = "item-count";
     times.textContent = countText;
+    times.classList.toggle("zero", countText.includes(" 0 ")); // 一次都没错过的用灰色，不用红色
 
     const senses = document.createElement("ul");
     senses.className = "senses";

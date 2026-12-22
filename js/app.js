@@ -38,6 +38,9 @@ const App = {
     document.addEventListener("mousedown", event => {
       if (event.target.closest(".keep-focus")) event.preventDefault();
     });
+
+    // iPhone 的 Safari 要监听了触摸，按钮“按下去”的样式（:active）才会出现
+    document.addEventListener("touchstart", () => {}, { passive: true });
   },
 
   // 切换页面：只显示 id 为 "page-名字" 的那一个，其余的藏起来
@@ -72,8 +75,16 @@ const App = {
       const progress = document.createElement("small");
       progress.id = "range-progress-" + number;
 
+      // 格子里只显示数字，“List ”藏起来，留给读屏软件读
+      const prefix = document.createElement("span");
+      prefix.className = "list-prefix";
+      prefix.textContent = "List ";
+      const name = document.createElement("span");
+      name.className = "list-name";
+      name.append(prefix, String(number));
+
       const text = document.createElement("span");
-      text.append("List " + number, progress);
+      text.append(name, progress);
 
       const label = document.createElement("label");
       label.className = "choice";
@@ -102,7 +113,24 @@ const App = {
     }
     this.renderProgress(options, "marked");
     if (markedCount === 0) this.showProgress("marked", "还没有标记的单词");
+    this.renderCover(options.range);
     this.showMessage("");
+  },
+
+  // 更新封面：选中的是哪一叠（List 几，或者标记词）、卡片类型、背了多少
+  renderCover(range) {
+    const isMarked = range === "marked";
+    document.getElementById("cover").classList.toggle("is-marked", isMarked); // 标记词的封面显示 ★
+    document.getElementById("cover-kind").textContent = isMarked ? "标记词" : "List";
+    document.getElementById("cover-number").textContent = isMarked ? "" : range;
+    document.getElementById("cover-mode").textContent = document.querySelector('input[name="mode"]:checked + span b').textContent;
+
+    // 进度的文字和进度条，跟选中的那一格一样
+    const from = document.getElementById("range-progress-" + range);
+    const progress = document.getElementById("cover-progress");
+    progress.textContent = from.textContent;
+    progress.classList.toggle("progress-bar", from.classList.contains("progress-bar"));
+    progress.style.setProperty("--done", from.style.getPropertyValue("--done"));
   },
 
   // 显示一个范围的情况：背单词时是“已背 3/15”和进度条，测验时是“标记 2 个”
@@ -144,10 +172,10 @@ const App = {
     };
   },
 
-  // 在首页显示提示文字；传空字符串就是隐藏
+  // 在首页显示提示文字；传空字符串就是隐藏。空格换成不能换行的空格，要换行时就只在标点后面换
   showMessage(text) {
     const message = document.getElementById("home-message");
-    message.textContent = text;
+    message.textContent = text.replace(/ /g, "\u00a0");
     message.hidden = text === "";
   },
 

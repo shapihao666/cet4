@@ -94,7 +94,7 @@ const Quiz = {
       const otherSense = other.senses.find(item => item.pos === sense.pos) || other.senses[0];
       options.push({ text: this.getOptionText(other, otherSense, type), right: false });
     }
-    return WordBank.shuffle(options).map(option => this.createOptionButton(option));
+    return WordBank.shuffle(options).map(option => this.createOptionButton(option, type));
   },
 
   // 选项上的文字：选中文时是“词性 + 释义”，选英文时是单词
@@ -103,11 +103,12 @@ const Quiz = {
   },
 
   // 生成一个选项按钮
-  createOptionButton(option) {
+  createOptionButton(option, type) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn quiz-option";
     button.textContent = option.text;
+    if (type === "choose-en") button.lang = "en"; // 英文选项用衬线字体
     button.addEventListener("click", () => this.choose(button, option));
     // 记在按钮上，答完后用来找出正确选项
     button.isRight = option.right;
@@ -132,7 +133,7 @@ const Quiz = {
 
     this.finishQuestion(option.right, option.right
       ? "✓ 回答正确"
-      : "✗ 回答错误，正确答案是 " + rightText);
+      : ["✗ 回答错误，", "正确答案是 " + rightText]);
   },
 
   // 拼写题：按了回车或“确定”
@@ -149,7 +150,7 @@ const Quiz = {
     document.getElementById("quiz-form").hidden = true;
     this.finishQuestion(right, right
       ? "✓ 拼写正确"
-      : "✗ 你写的是 " + answer + "，正确拼写是 " + word.word + "。已放进错题集");
+      : Cards.createCorrection(answer, word.word));
     if (!right) Store.addMistake(word.id); // 拼写错误还要放进错题集
   },
 
@@ -195,10 +196,11 @@ const Quiz = {
     answer.hidden = false;
   },
 
-  // 显示对错；type 是 "right"、"wrong" 或空字符串，用来决定颜色
-  showResult(text, type) {
+  // 显示对错；content 是一句话，或者分成的几小段（见 Cards.createPhrases）
+  // type 是 "right"、"wrong" 或空字符串，用来决定颜色
+  showResult(content, type) {
     const result = document.getElementById("quiz-result");
-    result.textContent = text;
+    result.replaceChildren(...Cards.createPhrases(content));
     result.className = "spell-result " + type;
   },
 

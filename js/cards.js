@@ -91,6 +91,8 @@ const Cards = {
       Speech.createButton(word.word, "朗读这个单词")
     );
     document.getElementById("spell-input").value = "";
+    // 后面还有几张：最多记到 2。样式表用它画下面露出来的卡片，快背完时越来越薄
+    document.getElementById("card").dataset.left = Math.min(2, this.queue.length - 1 - this.index);
     this.renderMark();
     this.setStep(this.getFirstStep());
   },
@@ -200,11 +202,35 @@ const Cards = {
     }));
   },
 
-  // 显示拼写结果；type 是 "right"、"wrong" 或空字符串，用来决定颜色
-  showResult(text, type) {
+  // 显示拼写结果；content 是一句话，或者分成的几小段（见 createPhrases）
+  // type 是 "right"、"wrong" 或空字符串，用来决定颜色
+  showResult(content, type) {
     const result = document.getElementById("spell-result");
-    result.textContent = text;
+    result.replaceChildren(...this.createPhrases(content));
     result.className = "spell-result " + type;
+  },
+
+  // 把一句话的每一小段放进一个 span。屏幕窄时只在两段之间换行，不会把“拼写”拆成两行
+  // 一小段可以只是文字，也可以是一个数组，里面有文字和别的元素
+  createPhrases(content) {
+    return [content].flat().filter(phrase => phrase !== "").map(phrase => {
+      const span = document.createElement("span");
+      span.append(...[phrase].flat());
+      return span;
+    });
+  },
+
+  // 拼错时的批改：写错的划掉，后面写上正确的。测验里的拼写题也用它
+  createCorrection(answer, word) {
+    const wrong = document.createElement("del");
+    wrong.lang = "en";
+    wrong.textContent = answer;
+
+    const right = document.createElement("ins");
+    right.lang = "en";
+    right.textContent = word;
+
+    return [["✗ 你写的是 ", wrong, "，"], ["正确拼写是 ", right, "。"], "已放进错题集"];
   },
 
   // ---------- 标记 ----------
@@ -257,7 +283,7 @@ const Cards = {
 
     this.setStep("result");
     if (right) this.showResult("✓ 拼写正确", "right");
-    else this.showResult("✗ 你写的是 " + answer.trim() + "，正确拼写是 " + word.word + "。已放进错题集", "wrong");
+    else this.showResult(this.createCorrection(answer.trim(), word.word), "wrong");
   },
 
   // 统一格式后再比较：忽略大小写、首尾和多余的空格
